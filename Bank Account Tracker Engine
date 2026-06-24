@@ -1,0 +1,157 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+class BankAccount {
+private:
+    int accountNumber;
+    string holderName;
+    double balance;
+
+public:
+    BankAccount(int accNo, string name, double initialBalance = 0.0) {
+        accountNumber = accNo;
+        holderName = name;
+        balance = initialBalance;
+    }
+
+    int getAccountNumber() const {
+        return accountNumber;
+    }
+
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            cout << "Deposited: ₹" << amount << endl;
+        } else {
+            cout << "Invalid amount!" << endl;
+        }
+    }
+
+    void withdraw(double amount) {
+        if (amount <= 0) {
+            cout << "Invalid amount!" << endl;
+        }
+        else if (amount > balance) {
+            cout << "Insufficient funds!" << endl;
+        }
+        else {
+            balance -= amount;
+            cout << "Withdrawn: ₹" << amount << endl;
+        }
+    }
+
+    void display() const {
+        cout << "\nAccount Number: " << accountNumber
+             << "\nHolder Name: " << holderName
+             << "\nBalance: ₹" << balance
+             << "\n--------------------------\n";
+    }
+};
+
+class BankTracker {
+private:
+    vector<BankAccount> accounts;
+
+public:
+    void createAccount(int accNo, string name, double initialBalance) {
+        accounts.push_back(BankAccount(accNo, name, initialBalance));
+        cout << "Account created successfully!\n";
+    }
+
+    BankAccount* findAccount(int accNo) {
+        for (auto &account : accounts) {
+            if (account.getAccountNumber() == accNo)
+                return &account;
+        }
+        return nullptr;
+    }
+};
+
+int main() {
+    BankTracker bank;
+    int choice;
+
+    do {
+        cout << "\n===== Bank Account Tracker =====\n";
+        cout << "1. Create Account\n";
+        cout << "2. Deposit\n";
+        cout << "3. Withdraw\n";
+        cout << "4. View Account\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            int accNo;
+            string name;
+            double balance;
+
+            cout << "Account Number: ";
+            cin >> accNo;
+
+            cin.ignore();
+            cout << "Holder Name: ";
+            getline(cin, name);
+
+            cout << "Initial Balance: ";
+            cin >> balance;
+
+            bank.createAccount(accNo, name, balance);
+        }
+        else if (choice == 2) {
+            int accNo;
+            double amount;
+
+            cout << "Account Number: ";
+            cin >> accNo;
+
+            BankAccount* acc = bank.findAccount(accNo);
+
+            if (acc) {
+                cout << "Amount to deposit: ";
+                cin >> amount;
+                acc->deposit(amount);
+            } else {
+                cout << "Account not found!\n";
+            }
+        }
+        else if (choice == 3) {
+            int accNo;
+            double amount;
+
+            cout << "Account Number: ";
+            cin >> accNo;
+
+            BankAccount* acc = bank.findAccount(accNo);
+
+            if (acc) {
+                cout << "Amount to withdraw: ";
+                cin >> amount;
+                acc->withdraw(amount);
+            } else {
+                cout << "Account not found!\n";
+            }
+        }
+        else if (choice == 4) {
+            int accNo;
+
+            cout << "Account Number: ";
+            cin >> accNo;
+
+            BankAccount* acc = bank.findAccount(accNo);
+
+            if (acc) {
+                acc->display();
+            } else {
+                cout << "Account not found!\n";
+            }
+        }
+
+    } while (choice != 5);
+
+    cout << "Thank you for using Bank Account Tracker!\n";
+    return 0;
+}
